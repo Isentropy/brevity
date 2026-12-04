@@ -3,7 +3,9 @@ pragma abicoder v2;
 import "@openzeppelin/contracts/utils/Nonces.sol";
 import "./IBrevityInterpreter.sol";
 import "./IDebugTools.sol";
-abstract contract BrevityInterpreter is IBrevityInterpreter, Nonces {
+import "./BrevityRunner.sol";
+
+abstract contract BrevityInterpreter is IBrevityInterpreter, Nonces, BrevityRunner {
 
     function version() public pure returns (uint) {
         return 1;
@@ -151,7 +153,7 @@ abstract contract BrevityInterpreter is IBrevityInterpreter, Nonces {
     function _run(
         Program calldata p,
         address runner
-    ) internal virtual {
+    ) internal virtual override {
         uint pc = 0;
         //uint steps = 0;
         //uint gasBeforeStart = gasleft();

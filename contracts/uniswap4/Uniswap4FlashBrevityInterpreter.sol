@@ -1,20 +1,18 @@
 pragma solidity ^0.8.27;
 
-import "../OwnedBrevityInterpreter.sol";
+import "../BrevityInterpreter.sol";
 import {SafeCallback} from "@uniswap/v4-periphery/src/base/SafeCallback.sol";
 import {IPoolManager} from "@uniswap/v4-core/src/interfaces/IPoolManager.sol";
 import "../Constants.sol";
 import {PoolKey} from "@uniswap/v4-core/src/types/PoolKey.sol";
 import {ModifyLiquidityParams} from "@uniswap/v4-core/src/types/PoolOperation.sol";
 import "../DebugTools.sol";
-contract Uniswap4FlashBrevityInterpreter is DebugTools,
-    OwnedBrevityInterpreter,
-    SafeCallback
+
+abstract contract Uniswap4FlashBrevityInterpreter is BrevityInterpreter, SafeCallback
 {
     constructor(
-        address owner_,
         IPoolManager poolManager_
-    ) OwnedBrevityInterpreter(owner_) SafeCallback(poolManager_) {
+    ) SafeCallback(poolManager_) {
     }
 
     function supportedConfigFlags() public virtual override pure returns (uint128) {

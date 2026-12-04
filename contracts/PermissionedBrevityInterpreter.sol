@@ -8,13 +8,11 @@ import "./DebugTools.sol";
 
 abstract contract PermissionedBrevityInterpreter is EIP712, BrevityInterpreter {
 
-    event NewOwner(address indexed newOwner);
-    error NotOwner();
-    error OwnerAlreadySet();
-    error TransferFailed(address erc20, address from, address to, uint amount);
+
+    error NotAdmin();
     modifier onlyAdmin() {
         // msg.sender == address(this) allows self-calls
-        require(msg.sender == _admin(), NotOwner());
+        require(msg.sender == _admin(), NotAdmin());
         _;
     }
 
