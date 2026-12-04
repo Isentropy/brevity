@@ -228,7 +228,7 @@ abstract contract BrevityInterpreter is IBrevityInterpreter {
                     pc = dest;
                     continue;
                 }
-                if (dest == JUMPDEST_RETURN) return;
+                if (dest == JUMPDEST_RETURN) break;
                 if (dest == JUMPDEST_REVERT) revert Reverted(pc);
                 revert BadJump(pc, dest);
             } else if (opcode == OPCODE_CMP_BRANCH) {
@@ -242,7 +242,7 @@ abstract contract BrevityInterpreter is IBrevityInterpreter {
                         pc = dest;
                         continue;
                     }
-                    if (dest == JUMPDEST_RETURN) return;
+                    if (dest == JUMPDEST_RETURN) break;
                     if (dest == JUMPDEST_REVERT) revert Reverted(pc);
                     revert BadJump(pc, dest);
                 }
