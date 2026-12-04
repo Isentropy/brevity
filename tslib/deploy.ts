@@ -4,7 +4,7 @@ import {
     JsonRpcProvider,
     parseEther
 } from "ethers"
-import { OwnedBrevityInterpreter__factory, Uniswap4FlashBrevityInterpreter__factory } from "../typechain-types";
+import { OwnedBrevityInterpreter__factory, OwnedUniswap4FlashBrevityInterpreter__factory } from "../typechain-types";
 import { BigNumberish } from "ethers";
 
 if (!process.env.PRVKEY) throw Error("Must set PRVKEY envvar")
@@ -24,11 +24,11 @@ async function deployOwnedBrevityInterpreter() {
     console.log(`Deployed OwnedBrevityInterpreter to ${await interpreter.getAddress()}`)
 }
 async function deployUniswap4BrevityInterpreter() {
-    console.log(`Deploying Uniswap4FlashBrevityInterpreter from ${wallet.address}`)
-    const factory = new Uniswap4FlashBrevityInterpreter__factory(wallet)
+    console.log(`Deploying OwnedUniswap4FlashBrevityInterpreter from ${wallet.address}`)
+    const factory = new OwnedUniswap4FlashBrevityInterpreter__factory(wallet)
     const interpreter = await factory.deploy(wallet.address, UNISWAP_POOL_MANAGER_MAINNET)
     await interpreter.deploymentTransaction()?.wait()
-    console.log(`Deployed Uniswap4FlashBrevityInterpreter to ${await interpreter.getAddress()}`)
+    console.log(`Deployed OwnedUniswap4FlashBrevityInterpreter to ${await interpreter.getAddress()}`)
 }
 
 async function main() {

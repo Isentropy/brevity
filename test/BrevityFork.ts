@@ -8,7 +8,7 @@ import hre, { ethers } from "hardhat";
 import { BrevityParser, BrevityParserOutput, CONFIGFLAG_UNISWAP4UNLOCK } from "../tslib/brevityParser";
 import { parseEther } from 'ethers'
 import * as fs from 'fs'
-import { OwnedBrevityInterpreter__factory, Uniswap4FlashBrevityInterpreter__factory } from "../typechain-types";
+import { OwnedBrevityInterpreter__factory, OwnedUniswap4FlashBrevityInterpreter__factory } from "../typechain-types";
 import { estimateGas } from "../tslib/utils";
 
 const UNISWAP_POOL_MANAGER_MAINNET = '0x000000000004444c5dc75cb358380d2e3de08a90'
@@ -39,7 +39,7 @@ describe("Brevity (fork)", function () {
     const [owner, otherAccount] = await hre.ethers.getSigners();
 
     const OwnedBrevityInterpreter = await new OwnedBrevityInterpreter__factory(owner)
-    const ubi = new Uniswap4FlashBrevityInterpreter__factory(owner)
+    const ubi = new OwnedUniswap4FlashBrevityInterpreter__factory(owner)
     let uniswapv4BrevityInterpreter = await ubi.deploy(owner.address, UNISWAP_POOL_MANAGER_MAINNET)
     let brevityInterpreter = await OwnedBrevityInterpreter.deploy(owner.address);
     const CloneFactory = await hre.ethers.getContractFactory("CloneFactory");

@@ -4,7 +4,7 @@ import * as https from "https"
 import { BrevityParser, BrevityParserConfig } from "./brevityParser"
 import { readFileSync, writeFileSync } from 'fs'
 import { parse } from "path"
-import { BrevityInterpreter__factory, CloneFactory__factory, IBrevityInterpreter__factory, OwnedBrevityInterpreter__factory, TestToken__factory, Uniswap4FlashBrevityInterpreter__factory } from "../typechain-types"
+import { BrevityInterpreter__factory, CloneFactory__factory, IBrevityInterpreter__factory, OwnedBrevityInterpreter__factory, TestToken__factory, OwnedUniswap4FlashBrevityInterpreter__factory } from "../typechain-types"
 import { bytesMemoryObject, estimateGas, signMetaTx } from "./utils"
 import { writeFile } from "fs/promises"
 import { argv } from "process"
@@ -164,7 +164,7 @@ async function cli() {
         // Monad
         const poolManager = "0x188d586ddcf52439676ca21a244753fa19f9ea8e"
         //const factory = new OwnedBrevityInterpreter__factory(signer)
-        const factory = new Uniswap4FlashBrevityInterpreter__factory(signer)
+        const factory = new OwnedUniswap4FlashBrevityInterpreter__factory(signer)
         // owner can be passed using -t target
         const owner = targetAddress ? targetAddress : await signer.getAddress()
         const rslt = await factory.deploy(owner, poolManager)
