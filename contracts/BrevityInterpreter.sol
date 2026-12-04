@@ -1,62 +1,23 @@
 pragma solidity ^0.8.27;
 pragma abicoder v2;
-import "@openzeppelin/contracts/utils/Nonces.sol";
 import "./IBrevityInterpreter.sol";
 import "./IDebugTools.sol";
-import "./BrevityRunner.sol";
 
-abstract contract BrevityInterpreter is IBrevityInterpreter, Nonces, BrevityRunner {
+abstract contract BrevityInterpreter is IBrevityInterpreter {
 
     function version() public pure returns (uint) {
         return 1;
     }
+
+
+
+
     function emitKeyValue(uint key, uint val) public {
         // must call from within Brevity
         require(msg.sender == address(this));
         emit IBrevityInterpreter.KeyValue(key, val);
     }
-    function nonces(address signer) public virtual override(IBrevityInterpreter, Nonces) view returns (uint256) {
-        return super.nonces(signer);
-    }
-    // a hash of the compiled program. not used by EIP712
-    function _programHash(Program calldata p) internal pure returns (bytes32) {
-        return keccak256(abi.encode(p.config, _encodeInstructionsArray(p.instructions), _encodeQuantityArray(p.quantities)));
-    }
     
-    function _encodeInstructionsArray(
-        Instruction[] calldata instructions
-    ) internal pure returns (bytes32) {
-        bytes32[] memory slots = new bytes32[](instructions.length);
-        for (uint i = 0; i < instructions.length; i++) {
-            slots[i] = keccak256(
-                abi.encode(
-                    _INSTRUCTION_TYPEHASH,
-                    instructions[i].opcode,
-                    keccak256(abi.encodePacked(instructions[i].args))
-                )
-            );
-        }
-        // no length
-        return keccak256(abi.encodePacked(slots));
-    }
-
-    function _encodeQuantityArray(
-        Quantity[] calldata quantities
-    ) internal pure returns (bytes32) {
-        bytes32[] memory slots = new bytes32[](quantities.length);
-        for (uint i = 0; i < quantities.length; i++) {
-            slots[i] = keccak256(
-                abi.encode(
-                    _QUANTITY_TYPEHASH,
-                    quantities[i].quantityType,
-                    keccak256(abi.encodePacked(quantities[i].args))
-                )
-            );
-        }
-        // no length
-        return keccak256(abi.encodePacked(slots));
-    }
-
     function _resolve(
         uint qWord,
         uint[] memory mem,
@@ -153,7 +114,7 @@ abstract contract BrevityInterpreter is IBrevityInterpreter, Nonces, BrevityRunn
     function _run(
         Program calldata p,
         address runner
-    ) internal virtual override {
+    ) internal virtual {
         uint pc = 0;
         //uint steps = 0;
         //uint gasBeforeStart = gasleft();

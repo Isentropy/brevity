@@ -12,8 +12,8 @@ contract OwnedBrevityInterpreter is Owned, PermissionedBrevityInterpreter {
     constructor(address owner_) Owned(owner_) {
     }
 
-    function _admin() internal virtual override returns (address) {
-        return owner;
+    function _canRun(address runner) internal virtual override returns (bool) {
+        return runner == owner;
     }
 
 }

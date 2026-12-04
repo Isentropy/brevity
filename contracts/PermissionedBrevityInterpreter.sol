@@ -1,33 +1,26 @@
 pragma solidity ^0.8.27;
 
-import './BrevityInterpreter.sol';
 import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import "@openzeppelin/contracts/utils/cryptography/EIP712.sol";
 import "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
-import "./DebugTools.sol";
+import "@openzeppelin/contracts/utils/Nonces.sol";
 
-abstract contract PermissionedBrevityInterpreter is EIP712, BrevityInterpreter {
+import "./BrevityInterpreter.sol";
 
-
-    error NotAdmin();
-    modifier onlyAdmin() {
-        // msg.sender == address(this) allows self-calls
-        require(msg.sender == _admin(), NotAdmin());
-        _;
-    }
+abstract contract PermissionedBrevityInterpreter is EIP712, Nonces, BrevityInterpreter {
 
     constructor() EIP712("Brev", "1") {}
 
-    function _admin() internal virtual returns (address);
-
-    function _canRun(address runner) internal virtual returns (bool) {
-        return runner == _admin();
-    }
+    function _canRun(address runner) internal virtual returns (bool);
     
     function run(Program calldata p) external payable virtual override {
         _validateConfig(p.config);
         require(_canRun(msg.sender), NotPermitted(0, 0));
         _run(p, msg.sender);
+    }
+
+    function nonces(address signer) public virtual override(IBrevityInterpreter, Nonces) view returns (uint256) {
+        return super.nonces(signer);
     }
 
     function runMeta(
@@ -52,6 +45,40 @@ abstract contract PermissionedBrevityInterpreter is EIP712, BrevityInterpreter {
     // solhint-disable-next-line func-name-mixedcase
     function DOMAIN_SEPARATOR() external view returns (bytes32) {
         return _domainSeparatorV4();
+    }
+
+    function _encodeInstructionsArray(
+        Instruction[] calldata instructions
+    ) internal pure returns (bytes32) {
+        bytes32[] memory slots = new bytes32[](instructions.length);
+        for (uint i = 0; i < instructions.length; i++) {
+            slots[i] = keccak256(
+                abi.encode(
+                    _INSTRUCTION_TYPEHASH,
+                    instructions[i].opcode,
+                    keccak256(abi.encodePacked(instructions[i].args))
+                )
+            );
+        }
+        // no length
+        return keccak256(abi.encodePacked(slots));
+    }
+
+    function _encodeQuantityArray(
+        Quantity[] calldata quantities
+    ) internal pure returns (bytes32) {
+        bytes32[] memory slots = new bytes32[](quantities.length);
+        for (uint i = 0; i < quantities.length; i++) {
+            slots[i] = keccak256(
+                abi.encode(
+                    _QUANTITY_TYPEHASH,
+                    quantities[i].quantityType,
+                    keccak256(abi.encodePacked(quantities[i].args))
+                )
+            );
+        }
+        // no length
+        return keccak256(abi.encodePacked(slots));
     }
 
 }
